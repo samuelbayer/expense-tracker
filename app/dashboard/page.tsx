@@ -4,6 +4,8 @@ import { Suspense } from 'react'
 import { connection } from 'next/server'
 import StatCard from '@/components/stat-card'
 import { formatCurrency } from '@/lib/money'
+import { dateFormatter } from '@/lib/format'
+import { Expense } from '@/types/database.types'
 
 export default function DashboardPage() {
   return (
@@ -37,6 +39,18 @@ async function DashboardContent() {
     return <p className="text-red-400">Could not load your dashboard.</p>
   }
 
+  const { data: fiveLastExpenses, error: fiveLastExpensesError } = await supabase
+    .from('expenses')
+    .select('id,amount_cents, spent_on, note,categories(name, color), category_id')
+    .order('spent_on', { ascending: false })
+    .limit(6)
+    .overrideTypes<Expense[], { merge: false }>()
+
+  if (fiveLastExpensesError || !fiveLastExpenses) {
+    console.error(fiveLastExpensesError?.message)
+    return <p className="text-red-400">Could not load your last expenses.</p>
+  }
+
   function topCategory(): string {
     if (!monthExpenses || monthExpenses.length === 0) return '-'
 
@@ -63,6 +77,31 @@ async function DashboardContent() {
         <StatCard label="Spent this month" value={formatCurrency(monthExpenses.reduce((sum, e) => sum + e.amount_cents, 0))} />
         <StatCard label="Expenses this month" value={String(monthExpenses.length)} />
         <StatCard label="Top category" value={topCategory()} />
+      </div>
+      <div className='flex flex-col justify-center my-10 gap-4'>
+        <p>Recent Expenses</p>
+        {fiveLastExpenses.length === 0 ? <p>You don&apos;t have any expenses</p> :
+          <div className='relative'>
+            <ul className='space-y-3'>
+              {fiveLastExpenses.slice(0, 5).map(expense => {
+                return <li className="p-3 flex justify-between items-center gap-3 border border-zinc-800 bg-zinc-900 rounded" key={expense.id}>
+                  <div className="flex gap-2 items-center">
+                    <span aria-hidden="true" className="inline-block h-4 w-4 rounded-full" style={{ backgroundColor: expense.categories.color }} />
+                    <div>
+                      <p className="font-medium">{expense.categories.name}</p>
+                      {expense.note && <p className="text-sm text-zinc-400">{expense.note}</p>}
+                      <p className="text-xs text-zinc-500">{dateFormatter.format(new Date(expense.spent_on))}</p>
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <p className="text-center font-semibold tabular-nums">{formatCurrency(expense.amount_cents)}</p>
+                  </div>
+                </li>
+              })}
+            </ul>
+            {fiveLastExpenses.length > 5 && <div className='absolute bottom-0 left-0 right-0 h-16 bg-linear-to-t from-zinc-950 to-transparent pointer-events-none'></div>}
+          </div>}
+        <a href='/expenses' className='underline text-sm text-zinc-400 hover:text-zinc-100'>View all expenses</a>
       </div>
     </>
   )

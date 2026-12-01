@@ -7,17 +7,11 @@ import Link from "next/link"
 import DeleteExpenseButton from "./delete-expense-button"
 import EditExpenseButton from "./edit-expenses"
 import AddExpense from "./add-expense"
+import { dateFormatter } from "@/lib/format"
+import { Expense } from "@/types/database.types"
 
-type Expense = {
-  id: string
-  amount_cents: number
-  spent_on: string
-  note: string | null
-  categories: { name: string; color: string }
-  category_id: string
-}
 
-const dateFormatter = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' })
+
 
 export default function ExpensesPage() {
 
