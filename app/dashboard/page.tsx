@@ -6,6 +6,7 @@ import StatCard from '@/components/stat-card'
 import { formatCurrency } from '@/lib/money'
 import { dateFormatter } from '@/lib/format'
 import { Expense } from '@/types/database.types'
+import Link from 'next/link'
 
 export default function DashboardPage() {
   return (
@@ -52,7 +53,7 @@ async function DashboardContent() {
   }
 
   function topCategory(): string {
-    if (!monthExpenses || monthExpenses.length === 0) return '-'
+    if (!monthExpenses || monthExpenses.length === 0) return '—'
 
     const totals: Record<string, number> = {}
     monthExpenses.forEach(expense => {
@@ -79,8 +80,8 @@ async function DashboardContent() {
         <StatCard label="Top category" value={topCategory()} />
       </div>
       <div className='flex flex-col justify-center my-10 gap-4'>
-        <p>Recent Expenses</p>
-        {fiveLastExpenses.length === 0 ? <p>You don&apos;t have any expenses</p> :
+        <h3 className='text-lg font-semibold'>Recent Expenses</h3>
+        {fiveLastExpenses.length === 0 ? <p className='text-zinc-400'>You don&apos;t have any expenses</p> :
           <div className='relative'>
             <ul className='space-y-3'>
               {fiveLastExpenses.slice(0, 5).map(expense => {
@@ -101,7 +102,7 @@ async function DashboardContent() {
             </ul>
             {fiveLastExpenses.length > 5 && <div className='absolute bottom-0 left-0 right-0 h-16 bg-linear-to-t from-zinc-950 to-transparent pointer-events-none'></div>}
           </div>}
-        <a href='/expenses' className='underline text-sm text-zinc-400 hover:text-zinc-100'>View all expenses</a>
+        {(fiveLastExpenses.length > 5 && fiveLastExpenses.length > 0) && <Link href='/expenses' className='underline text-sm text-zinc-400 hover:text-zinc-100'>View all expenses</Link>}
       </div>
     </>
   )

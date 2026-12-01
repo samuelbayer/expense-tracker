@@ -16,7 +16,7 @@ import { Expense } from "@/types/database.types"
 export default function ExpensesPage() {
 
   return (
-    <Suspense fallback={<p>Loading...</p>}>
+    <Suspense fallback={<p className="text-zinc-400">Loading...</p>}>
       <ExpensesContent />
     </Suspense>
   )
