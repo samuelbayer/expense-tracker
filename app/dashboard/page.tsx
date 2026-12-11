@@ -7,6 +7,7 @@ import { formatCurrency } from '@/lib/money'
 import { dateFormatter } from '@/lib/format'
 import { Expense } from '@/types/database.types'
 import Link from 'next/link'
+import { topCategory } from '@/lib/stats'
 
 export default function DashboardPage() {
   return (
@@ -52,23 +53,7 @@ async function DashboardContent() {
     return <p className="text-red-400">Could not load your last expenses.</p>
   }
 
-  function topCategory(): string {
-    if (!monthExpenses || monthExpenses.length === 0) return '—'
 
-    const totals: Record<string, number> = {}
-    monthExpenses.forEach(expense => {
-      if (!Object.hasOwn(totals, expense.categories.name)) {
-        totals[expense.categories.name] = expense.amount_cents
-      } else {
-        totals[expense.categories.name] = totals[expense.categories.name] + expense.amount_cents
-      }
-    })
-    const arrCategories = Object.values(totals)
-    const maxIndex = arrCategories.reduce((maxIndex, amount, index) => {
-      return amount > arrCategories[maxIndex] ? index : maxIndex;
-    }, 0);
-    return Object.keys(totals)[maxIndex]
-  }
 
   return (
     <>
@@ -77,7 +62,7 @@ async function DashboardContent() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Spent this month" value={formatCurrency(monthExpenses.reduce((sum, e) => sum + e.amount_cents, 0))} />
         <StatCard label="Expenses this month" value={String(monthExpenses.length)} />
-        <StatCard label="Top category" value={topCategory()} />
+        <StatCard label="Top category" value={topCategory(monthExpenses)} />
       </div>
       <div className='flex flex-col justify-center my-10 gap-4'>
         <h3 className='text-lg font-semibold'>Recent Expenses</h3>
