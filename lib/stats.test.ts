@@ -21,10 +21,10 @@ describe("topCategory", () => {
   })
   it('breaks ties alphabetically ',() => {
     const result = topCategory([{amount_cents:50, categories: {name: 'rent'}},{amount_cents:50, categories: {name: 'food'}}])
-    expect(result).toBe('rent') 
+    expect(result).toBe('food') 
   })
   it('breaks ties alphabetically regardless of order',() => {
     const result = topCategory([{amount_cents:50, categories: {name: 'food'}},{amount_cents:50, categories: {name: 'rent'}}])
-    expect(result).toBe('rent') 
+    expect(result).toBe('food') 
   })
 })
