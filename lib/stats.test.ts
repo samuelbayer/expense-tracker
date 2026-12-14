@@ -7,11 +7,11 @@ describe("topCategory", () => {
     const result = topCategory([{amount_cents: 1250, categories:{name: 'pizzaa'}}])
     expect(result).toBe('pizzaa')
   })
-  it('return category with more money spent, not by number of expenses', () => {
+  it('returns category with more money spent, not by number of expenses', () => {
     const result = topCategory([{amount_cents:500, categories: {name: 'food'}},{amount_cents:200, categories: {name: 'food'}},{amount_cents:150, categories: {name: 'food'}},{amount_cents:2000, categories: {name: 'rent'}}])
     expect(result).toBe('rent')
   })
-  it('return category with more money spent ',() => {
+  it('returns category with more money spent ',() => {
     const result = topCategory([{amount_cents:800, categories: {name: 'food'}},{amount_cents:1300, categories: {name: 'food'}},{amount_cents:2000, categories: {name: 'rent'}}])
     expect(result).toBe('food')
   }) 

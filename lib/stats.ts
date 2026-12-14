@@ -1,5 +1,5 @@
 export function topCategory(monthExpenses: {amount_cents: number; categories: { name: string }}[]): string {
-    if (!monthExpenses || monthExpenses.length === 0) return '—'
+    if (monthExpenses.length === 0) return '—'
 
     const totals: Record<string, number> = {}
     monthExpenses.forEach(expense => {
@@ -10,11 +10,12 @@ export function topCategory(monthExpenses: {amount_cents: number; categories: { 
       }
     })
     const arrCategories = Object.values(totals)
+    const names = Object.keys(totals)
     const maxIndex = arrCategories.reduce((maxIndex, amount, index) => { 
       if (amount > arrCategories[maxIndex]) return index 
-      if (amount === arrCategories[maxIndex] && Object.keys(totals)[maxIndex].localeCompare(Object.keys(totals)[index]) > 0) return index
+      if (amount === arrCategories[maxIndex] && names[maxIndex].localeCompare(names[index]) > 0) return index
       return maxIndex
     }, 0);
-    return Object.keys(totals)[maxIndex]
+    return names[maxIndex]
 
   }
