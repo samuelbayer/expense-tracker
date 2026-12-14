@@ -10,8 +10,13 @@ export function topCategory(monthExpenses: {amount_cents: number; categories: { 
       }
     })
     const arrCategories = Object.values(totals)
-    const maxIndex = arrCategories.reduce((maxIndex, amount, index) => {
-      return amount > arrCategories[maxIndex] ? index : maxIndex;
+    console.log(arrCategories)
+    console.log(Object.keys(totals))
+    const maxIndex = arrCategories.reduce((maxIndex, amount, index) => { 
+      if (amount > arrCategories[maxIndex]) return index 
+      if (amount === arrCategories[maxIndex] && Object.keys(totals)[maxIndex].localeCompare(Object.keys(totals)[index]) < 0) return index
+      return maxIndex
     }, 0);
     return Object.keys(totals)[maxIndex]
+
   }
