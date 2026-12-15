@@ -1,51 +1,62 @@
 "use client";
 
-import { useActionState } from "react";
 import { createExpense } from "./actions";
 import Button from "@/components/ui/button";
+import Input from "@/components/ui/input";
+import Select from "@/components/ui/select";
+import Field from "@/components/ui/field";
+import { useForm } from "react-hook-form";
+import { expenseSchema } from "@/lib/validations/expense";
+import { zodResolver } from '@hookform/resolvers/zod'
 
 type Props = { categories: { id: string; name: string }[] };
 
+
 export default function ExpenseForm({ categories }: Props) {
-  const [state, formAction, isPending] = useActionState(
-    createExpense,
-    undefined,
-  );
+  const {
+    register,
+    handleSubmit,
+    getValues,
+    setError,
+    formState: { errors, isSubmitting },
+    reset,
+  } = useForm({ resolver: zodResolver(expenseSchema) });
+
+  async function onSubmit() {
+    const result = await createExpense(getValues())
+    if (result?.error) {
+      setError('root', { message: result.error })   // error del servidor
+      return
+    }
+    reset()
+  }
 
   return (
     <form
       className="my-4 flex flex-col gap-4 rounded border border-zinc-800 bg-zinc-900 p-4"
-      action={formAction}
+      onSubmit={handleSubmit(onSubmit)} noValidate
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <label className="flex flex-1 flex-col gap-1 text-sm text-zinc-400">
-          Amount
-          <input
-            className="rounded bg-zinc-950 px-3 py-2"
+        <Field label="Amount" error={errors.amount?.message}>
+          <Input
             type="text"
             required
             inputMode="decimal"
-            name="amount"
-            pattern="\d+([.,]\d{1,2})?"
-            title="Use up to 2 decimals, like 12.50"
             placeholder="12.50"
+            {...register('amount',)}
           />
-        </label>
-        <label className="flex flex-1 flex-col gap-1 text-sm text-zinc-400">
-          Spent on
-          <input
-            className="rounded bg-zinc-950 px-3 py-2"
+        </Field>
+        <Field label="Spent on" error={errors.spentOn?.message}>
+          <Input
             type="date"
             required
-            name="spentOn"
+            {...register('spentOn')}
           />
-        </label>
-        <label className="flex flex-1 flex-col gap-1 text-sm text-zinc-400">
-          Category
-          <select
-            className="rounded bg-zinc-950 px-3 py-2"
+        </Field>
+        <Field label="Category" error={errors.categoryId?.message}>
+          <Select
             required
-            name="categoryId"
+            {...register('categoryId')}
           >
             <option value="">Select a category</option>
             {categories.map((cat) => (
@@ -53,27 +64,25 @@ export default function ExpenseForm({ categories }: Props) {
                 {cat.name}
               </option>
             ))}
-          </select>
-        </label>
+          </Select>
+        </Field>
       </div>
-      <label className="flex flex-col gap-1 text-sm text-zinc-400">
-        Note
-        <input
-          className="rounded bg-zinc-950 px-3 py-2"
+      <Field label="Note" error={errors.note?.message}>
+        <Input
           type="text"
           maxLength={200}
-          name="note"
+          {...register('note')}
         />
-      </label>
+      </Field>
       <Button
         className="bg-emerald-600 text-white hover:bg-emerald-500 sm:self-end"
-        disabled={isPending}
+        disabled={isSubmitting}
       >
-        {isPending ? "Adding..." : "Add expense"}
+        {isSubmitting ? "Adding..." : "Add expense"}
       </Button>
-      {state?.error && (
+      {errors.root?.message && (
         <p role="alert" className="text-sm text-red-400">
-          {state.error}
+          {errors.root.message}
         </p>
       )}
     </form>
