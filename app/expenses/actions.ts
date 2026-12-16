@@ -78,27 +78,13 @@ export async function deleteExpense(
 }
 
 export async function updateExpense(
-  _prevState: ExpenseFormState,
-  formData: FormData,
+  id: string,
+  input: ExpenseFormInput
 ): Promise<ExpenseFormState> {
-  const data = {
-    amountData: String(formData.get("amount") ?? "").trim(),
-    spentOnData: String(formData.get("spentOn") ?? ""),
-    categoryIdData: String(formData.get("categoryId") ?? "").trim(),
-    noteData: String(formData.get("note") ?? "").trim(),
-    id: String(formData.get("id") ?? "").trim(),
-  };
-
-  const { amountData, spentOnData, categoryIdData, noteData, id } = data;
-
+  
   if (!id) return { error: "Missing expense." };
 
-  const result = expenseSchema.safeParse({
-    amount: amountData,
-    spentOn: spentOnData,
-    categoryId: categoryIdData,
-    note: noteData,
-  });
+  const result = expenseSchema.safeParse(input);
 
   if (!result.success) {
     return { error: result.error.issues[0].message };

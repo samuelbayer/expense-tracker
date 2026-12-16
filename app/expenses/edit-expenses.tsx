@@ -1,8 +1,14 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { updateExpense } from "./actions";
 import Button from "@/components/ui/button";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { expenseSchema } from "@/lib/validations/expense";
+import Input from "@/components/ui/input";
+import Field from "@/components/ui/field";
+import Select from "@/components/ui/select";
 
 type Props = {
   expenseId: string;
@@ -21,17 +27,31 @@ export default function EditExpenseButton({
   note,
   categories,
 }: Props) {
-  const [state, formAction, isPending] = useActionState(
-    updateExpense,
-    undefined,
-  );
+  const {
+    register,
+    handleSubmit,
+    getValues,
+    setError,
+    formState: { errors, isSubmitting },
+    reset,
+  } = useForm({ resolver: zodResolver(expenseSchema), defaultValues: { amount, spentOn, categoryId, note } });
+
+  async function onSubmit() {
+    const result = await updateExpense(expenseId, getValues())
+    if (result?.error) {
+      setError('root', { message: result.error })
+      return
+    }
+    setIsVisible(false)
+  }
+
   const [isVisible, setIsVisible] = useState(false);
 
   return (
     <>
       <Button
         className="border border-zinc-700 hover:bg-zinc-800"
-        disabled={isPending}
+        disabled={isSubmitting}
         type="button"
         onClick={() => {
           setIsVisible(!isVisible);
@@ -43,13 +63,14 @@ export default function EditExpenseButton({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <form
             className="relative flex w-full max-w-lg flex-col gap-4 rounded border border-zinc-800 bg-zinc-900 p-4 pt-10"
-            action={formAction}
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
           >
             <Button
               className="absolute top-2 right-2 h-8 w-8 p-0 text-zinc-400 hover:text-zinc-100"
               type="button"
               aria-label="Close"
-              onClick={() => setIsVisible(false)}
+              onClick={() => { setIsVisible(false); reset() }}
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -66,67 +87,52 @@ export default function EditExpenseButton({
                 />
               </svg>
             </Button>
-            <input type="hidden" name="id" value={expenseId} />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <label className="flex flex-1 flex-col gap-1 text-sm text-zinc-400">
-                Amount
-                <input
-                  className="rounded bg-zinc-950 px-3 py-2"
-                  defaultValue={amount}
+              <Field label="Amount" error={errors.amount?.message}>
+                <Input
                   type="text"
                   required
                   inputMode="decimal"
-                  name="amount"
-                  pattern="\d+([.,]\d{1,2})?"
-                  title="Use up to 2 decimals, like 12.50"
                   placeholder="12.50"
+                  {...register('amount')}
                 />
-              </label>
-              <label className="flex flex-1 flex-col gap-1 text-sm text-zinc-400">
-                Spent on
-                <input
-                  className="rounded bg-zinc-950 px-3 py-2"
-                  defaultValue={spentOn}
+              </Field>
+              <Field label="Spent on" error={errors.spentOn?.message}>
+                <Input
                   type="date"
                   required
-                  name="spentOn"
+                  {...register('spentOn')}
                 />
-              </label>
-              <label className="flex flex-1 flex-col gap-1 text-sm text-zinc-400">
-                Category
-                <select
-                  className="rounded bg-zinc-950 px-3 py-2"
-                  defaultValue={categoryId}
+              </Field>
+              <Field label="Category" error={errors.categoryId?.message}>
+                <Select
                   required
-                  name="categoryId"
+                  {...register('categoryId')}
                 >
                   {categories.map((cat) => (
                     <option key={cat.id} value={cat.id}>
                       {cat.name}
                     </option>
                   ))}
-                </select>
-              </label>
+                </Select>
+              </Field>
             </div>
-            <label className="flex flex-1 flex-col gap-1 text-sm text-zinc-400">
-              Note
-              <input
-                className="rounded bg-zinc-950 px-3 py-2"
-                defaultValue={note}
+            <Field label="Note" error={errors.note?.message}>
+              <Input
                 type="text"
                 maxLength={200}
-                name="note"
+                {...register('note')}
               />
-            </label>
+            </Field>
             <Button
               className="bg-emerald-600 text-white hover:bg-emerald-500 sm:self-end"
-              disabled={isPending}
+              disabled={isSubmitting}
             >
-              {isPending ? "Editing..." : "Edit expense"}
+              {isSubmitting ? "Editing..." : "Edit expense"}
             </Button>
-            {state?.error && (
+            {errors.root?.message && (
               <p role="alert" className="text-sm text-red-400">
-                {state.error}
+                {errors.root.message}
               </p>
             )}
           </form>
